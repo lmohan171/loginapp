@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - SecureBank{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h4 class="mb-0">
+                            <i class="fas fa-history text-primary me-2"></i>Transaction History
+                        </h4>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Transaction Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-1">Total Transactions</h6>
+                            <h4 class="text-primary mb-0">{{ transactions.total }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-1">Current Balance</h6>
+                            <h4 class="text-success mb-0">${{ "%.2f"|format(user.balance) }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-1">Account Number</h6>
+                            <h6 class="text-info mb-0">{{ user.account_number }}</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-1">Account Status</h6>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if transactions.items %}
+                    <!-- Transactions Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Balance After</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions.items %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ transaction.timestamp.strftime('%B %d, %Y') }}</strong><br>
+                                            <small class="text-muted">{{ transaction.timestamp.strftime('%I:%M:%S %p') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if transaction.transaction_type == 'deposit' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-plus-circle me-1"></i>Deposit
+                                            </span>
+                                        {% elif transaction.transaction_type == 'withdrawal' %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-minus-circle me-1"></i>Withdrawal
+                                            </span>
+                                        {% elif transaction.transaction_type == 'transfer' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-exchange-alt me-1"></i>Transfer
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ transaction.description[:30] }}{% if transaction.description|length > 30 %}...{% endif %}</strong>
+                                            {% if transaction.description|length > 30 %}
+                                                <br><small class="text-muted">{{ transaction.description }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold fs-6 {% if transaction.amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                                            {% if transaction.amount > 0 %}+{% endif %}${{ "%.2f"|format(transaction.amount) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">${{ "%.2f"|format(transaction.balance_after) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Completed
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if transactions.pages > 1 %}
+                        <nav aria-label="Transaction pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if transactions.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('transactions', page=transactions.prev_num) }}">
+                                            <i class="fas fa-chevron-left"></i> Previous
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            <i class="fas fa-chevron-left"></i> Previous
+                                        </span>
+                                    </li>
+                                {% endif %}
+
+                                {% for page_num in transactions.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                                    {% if page_num %}
+                                        {% if page_num != transactions.page %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('transactions', page=page_num) }}">{{ page_num }}</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_num }}</span>
+                                            </li>
+                                        {% endif %}
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if transactions.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('transactions', page=transactions.next_num) }}">
+                                            Next <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            Next <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+
+                    <!-- Page Info -->
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            Showing {{ transactions.items|length }} of {{ transactions.total }} transactions
+                            (Page {{ transactions.page }} of {{ transactions.pages }})
+                        </small>
+                    </div>
+
+                {% else %}
+                    <!-- No Transactions -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">No Transactions Found</h4>
+                        <p class="text-muted mb-4">
+                            You haven't made any transactions yet. Start by making a deposit or transfer.
+                        </p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{{ url_for('deposit') }}" class="btn btn-success">
+                                <i class="fas fa-plus-circle me-2"></i>Make a Deposit
+                            </a>
+                            <a href="{{ url_for('transfer') }}" class="btn btn-info">
+                                <i class="fas fa-exchange-alt me-2"></i>Make a Transfer
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Statistics -->
+{% if transactions.items %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-arrow-up fa-2x text-success mb-3"></i>
+                <h5>Total Deposits</h5>
+                <h3 class="text-success">
+                    ${{ "%.2f"|format(transactions.items|selectattr('transaction_type', 'equalto', 'deposit')|sum(attribute='amount')) }}
+                </h3>
+                <small class="text-muted">All time</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-arrow-down fa-2x text-warning mb-3"></i>
+                <h5>Total Withdrawals</h5>
+                <h3 class="text-warning">
+                    ${{ "%.2f"|format(transactions.items|selectattr('transaction_type', 'equalto', 'withdrawal')|sum(attribute='amount')|abs) }}
+                </h3>
+                <small class="text-muted">All time</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-exchange-alt fa-2x text-info mb-3"></i>
+                <h5>Total Transfers</h5>
+                <h3 class="text-info">
+                    {{ transactions.items|selectattr('transaction_type', 'equalto', 'transfer')|list|length }}
+                </h3>
+                <small class="text-muted">All time</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to table rows
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#f8f9fa';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+
+    // Add click animation to pagination buttons
+    const paginationLinks = document.querySelectorAll('.pagination .page-link');
+    paginationLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    });
+});
+</script>
+{% endblock %}
