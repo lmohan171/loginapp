@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Register - SecureBank{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-success text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Create Your Account
+                </h3>
+                <p class="mb-0 mt-2">
+                    <i class="fas fa-shield-alt me-1"></i>Join thousands of satisfied customers
+                </p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">
+                                <i class="fas fa-user me-2"></i>First Name
+                            </label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                                   required placeholder="Enter your first name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">
+                                <i class="fas fa-user me-2"></i>Last Name
+                            </label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                   required placeholder="Enter your last name">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>Email Address
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               required placeholder="Enter your email address">
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>We'll send you important account updates
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-at me-2"></i>Username
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               required placeholder="Choose a unique username">
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>Username must be unique and 3-20 characters long
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   required placeholder="Create a strong password">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength mt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" id="strengthBar" role="progressbar"></div>
+                            </div>
+                            <small class="text-muted" id="strengthText">Password strength</small>
+                        </div>
+                        <div class="password-requirements mt-2">
+                            <small class="text-muted">
+                                <div id="reqLength"><i class="fas fa-circle me-1"></i>At least 8 characters</div>
+                                <div id="reqUppercase"><i class="fas fa-circle me-1"></i>One uppercase letter</div>
+                                <div id="reqLowercase"><i class="fas fa-circle me-1"></i>One lowercase letter</div>
+                                <div id="reqNumber"><i class="fas fa-circle me-1"></i>One number</div>
+                                <div id="reqSpecial"><i class="fas fa-circle me-1"></i>One special character</div>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Confirm Password
+                        </label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                               required placeholder="Confirm your password">
+                        <div class="form-text">
+                            <i class="fas fa-shield-alt me-1"></i>Your password will be encrypted and secure
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and 
+                                <a href="#" class="text-decoration-none">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-3">Already have an account?</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Your Account
+                    </a>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6 class="text-center mb-3">
+                        <i class="fas fa-gift text-success me-2"></i>Account Benefits
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i class="fas fa-percentage text-primary mb-2"></i>
+                            <p class="small">High Interest Rates</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-mobile-alt text-success mb-2"></i>
+                            <p class="small">Mobile Banking</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-headset text-info mb-2"></i>
+                            <p class="small">24/7 Support</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    const submitBtn = document.getElementById('submitBtn');
+    const terms = document.getElementById('terms');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    // Password visibility toggle
+    togglePassword.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        eyeIcon.classList.toggle('fa-eye');
+        eyeIcon.classList.toggle('fa-eye-slash');
+    });
+
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        const requirements = {
+            length: password.length >= 8,
+            uppercase: /[A-Z]/.test(password),
+            lowercase: /[a-z]/.test(password),
+            number: /[0-9]/.test(password),
+            special: /[^A-Za-z0-9]/.test(password)
+        };
+
+        // Update requirement indicators
+        document.getElementById('reqLength').innerHTML = 
+            `<i class="fas fa-${requirements.length ? 'check text-success' : 'circle'} me-1"></i>At least 8 characters`;
+        document.getElementById('reqUppercase').innerHTML = 
+            `<i class="fas fa-${requirements.uppercase ? 'check text-success' : 'circle'} me-1"></i>One uppercase letter`;
+        document.getElementById('reqLowercase').innerHTML = 
+            `<i class="fas fa-${requirements.lowercase ? 'check text-success' : 'circle'} me-1"></i>One lowercase letter`;
+        document.getElementById('reqNumber').innerHTML = 
+            `<i class="fas fa-${requirements.number ? 'check text-success' : 'circle'} me-1"></i>One number`;
+        document.getElementById('reqSpecial').innerHTML = 
+            `<i class="fas fa-${requirements.special ? 'check text-success' : 'circle'} me-1"></i>One special character`;
+
+        // Calculate strength
+        Object.values(requirements).forEach(req => {
+            if (req) strength += 20;
+        });
+
+        // Update strength bar
+        strengthBar.style.width = strength + '%';
+        
+        if (strength <= 40) {
+            strengthBar.className = 'progress-bar bg-danger';
+            strengthText.textContent = 'Weak password';
+        } else if (strength <= 60) {
+            strengthBar.className = 'progress-bar bg-warning';
+            strengthText.textContent = 'Fair password';
+        } else if (strength <= 80) {
+            strengthBar.className = 'progress-bar bg-info';
+            strengthText.textContent = 'Good password';
+        } else {
+            strengthBar.className = 'progress-bar bg-success';
+            strengthText.textContent = 'Strong password';
+        }
+
+        return strength >= 80;
+    }
+
+    // Password confirmation checker
+    function checkPasswordMatch() {
+        const match = password.value === confirmPassword.value;
+        confirmPassword.classList.toggle('is-valid', match && confirmPassword.value);
+        confirmPassword.classList.toggle('is-invalid', !match && confirmPassword.value);
+        return match;
+    }
+
+    // Form validation
+    function validateForm() {
+        const passwordStrong = checkPasswordStrength(password.value);
+        const passwordsMatch = checkPasswordMatch();
+        const termsAccepted = terms.checked;
+        
+        submitBtn.disabled = !(passwordStrong && passwordsMatch && termsAccepted);
+    }
+
+    // Event listeners
+    password.addEventListener('input', validateForm);
+    confirmPassword.addEventListener('input', validateForm);
+    terms.addEventListener('change', validateForm);
+
+    // Form submission
+    const registerForm = document.getElementById('registerForm');
+    registerForm.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            alert('Please fix the errors in the form before submitting.');
+        }
+    });
+
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script>
+{% endblock %}
