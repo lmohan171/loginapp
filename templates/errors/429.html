@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Too Many Requests - SecureBank{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-md-6 text-center">
+            <div class="card border-0">
+                <div class="card-body p-5">
+                    <i class="fas fa-clock fa-5x text-info mb-4"></i>
+                    <h1 class="display-4 text-primary mb-3">429</h1>
+                    <h4 class="text-muted mb-3">Too Many Requests</h4>
+                    <p class="text-muted mb-4">
+                        For your security, we've temporarily limited your access due to too many requests. 
+                        Please wait a moment and try again. This helps protect your account from unauthorized access.
+                    </p>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <strong>Security Notice:</strong> This protection helps keep your banking data safe.
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <button onclick="setTimeout(() => location.reload(), 10000)" class="btn btn-primary" id="retryBtn">
+                            <i class="fas fa-clock me-2"></i>Wait & Retry <span id="countdown">(10s)</span>
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i>Go Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let seconds = 10;
+    const countdown = document.getElementById('countdown');
+    const retryBtn = document.getElementById('retryBtn');
+    
+    const timer = setInterval(() => {
+        seconds--;
+        countdown.textContent = `(${seconds}s)`;
+        
+        if (seconds <= 0) {
+            clearInterval(timer);
+            retryBtn.innerHTML = '<i class="fas fa-redo me-2"></i>Try Again Now';
+            retryBtn.disabled = false;
+            retryBtn.onclick = () => location.reload();
+        }
+    }, 1000);
+</script>
+{% endblock %}
